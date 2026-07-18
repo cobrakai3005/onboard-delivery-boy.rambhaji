@@ -287,35 +287,81 @@ function FadeInView({ children, className = "" }) {
   return <div className={className}>{children}</div>;
 }
 
-function GlassCard({ children, className = "", delay = 0, color }) {
-  const bgVar = color ? `var(--bg-card-${color})` : "var(--bg-glass)";
+const CARD_ACCENTS = {
+  cyan: {
+    light: "linear-gradient(135deg, rgba(51, 195, 255, 0.08), #fff 80%)",
+    dark: "linear-gradient(135deg, rgba(51, 195, 255, 0.12), rgba(6, 9, 20, 0.6) 80%)",
+    border: "rgba(51, 195, 255, 0.3)",
+    borderDark: "rgba(51, 195, 255, 0.2)",
+    glow: "rgba(51, 195, 255, 0.08)",
+    iconBg: "linear-gradient(135deg, rgba(51, 195, 255, 0.2), rgba(51, 195, 255, 0.1))",
+    iconColor: "#33C3FF",
+    heading: "#33C3FF",
+  },
+  magenta: {
+    light: "linear-gradient(135deg, rgba(234, 51, 255, 0.08), #fff 80%)",
+    dark: "linear-gradient(135deg, rgba(234, 51, 255, 0.12), rgba(6, 9, 20, 0.6) 80%)",
+    border: "rgba(234, 51, 255, 0.3)",
+    borderDark: "rgba(234, 51, 255, 0.2)",
+    glow: "rgba(234, 51, 255, 0.08)",
+    iconBg: "linear-gradient(135deg, rgba(234, 51, 255, 0.2), rgba(234, 51, 255, 0.1))",
+    iconColor: "#EA33FF",
+    heading: "#EA33FF",
+  },
+  blue: {
+    light: "linear-gradient(135deg, rgba(51, 66, 255, 0.08), #fff 80%)",
+    dark: "linear-gradient(135deg, rgba(51, 66, 255, 0.12), rgba(6, 9, 20, 0.6) 80%)",
+    border: "rgba(51, 66, 255, 0.3)",
+    borderDark: "rgba(51, 66, 255, 0.2)",
+    glow: "rgba(51, 66, 255, 0.08)",
+    iconBg: "linear-gradient(135deg, rgba(51, 66, 255, 0.2), rgba(51, 66, 255, 0.1))",
+    iconColor: "#3342FF",
+    heading: "#3342FF",
+  },
+};
+
+function CardIconBox({ emoji, color = "cyan", size = "md" }) {
+  const acc = CARD_ACCENTS[color];
+  const sz = size === "lg" ? "w-16 h-16 rounded-2xl text-2xl" : "w-12 h-12 rounded-xl text-lg";
+  return (
+    <div
+      className={`flex items-center justify-center mb-5 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3 ${sz}`}
+      style={{
+        background: acc.iconBg,
+        color: acc.iconColor,
+        boxShadow: `0 8px 24px ${acc.glow}`,
+      }}
+    >
+      {emoji}
+    </div>
+  );
+}
+
+function GlassCard({ children, className = "", delay = 0, color = "cyan" }) {
+  const acc = CARD_ACCENTS[color];
+  const [theme, setTheme] = useState("light");
+  useEffect(() => {
+    const el = document.documentElement;
+    const update = () => setTheme(el.getAttribute("data-theme") || "light");
+    update();
+    const obs = new MutationObserver(update);
+    obs.observe(el, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
+
   return (
     <FadeInView delay={delay}>
       <div
-        className={`relative group rounded-2xl p-6 sm:p-8 transition-all duration-500 ${className}`}
+        className={`group relative rounded-3xl p-6 sm:p-7 transition-all duration-500 hover:-translate-y-2 ${className}`}
         style={{
-          background: bgVar,
-          border: "1px solid var(--border-subtle)",
-          boxShadow: "var(--shadow-card)",
-          backdropFilter: "blur(24px)",
-        }}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty(
-            "--mouse-x",
-            `${((e.clientX - rect.left) / rect.width) * 100}%`,
-          );
-          e.currentTarget.style.setProperty(
-            "--mouse-y",
-            `${((e.clientY - rect.top) / rect.height) * 100}%`,
-          );
+          background: theme === "dark" ? acc.dark : acc.light,
+          border: `1px solid ${theme === "dark" ? acc.borderDark : acc.border}`,
+          boxShadow: `0 4px 20px ${acc.glow}`,
         }}
       >
         <div
-          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-          style={{
-            background: `radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(51, 195, 255, 0.06), transparent 40%)`,
-          }}
+          className="absolute -top-2 -right-2 w-16 h-16 rounded-full blur-xl pointer-events-none"
+          style={{ background: `${acc.iconColor}20` }}
         />
         {children}
       </div>
@@ -445,7 +491,7 @@ function HeroSection() {
                   "'Space Grotesk', 'Noto Sans Devanagari', sans-serif",
               }}
             >
-               <span style={{ color: "var(--text-secondary)" }}>डिलीवरी </span>
+              <span style={{ color: "var(--text-secondary)" }}>डिलीवरी </span>
               <span className="bg-gradient-to-r from-[#33C3FF] via-[#EA33FF] to-[#3342FF] bg-clip-text text-transparent">
                 पार्टनर बनें
               </span>
@@ -459,9 +505,8 @@ function HeroSection() {
               className="mt-6 text-base sm:text-lg max-w-xl leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              एक आसान ऑनबोर्डिंग प्लान — जिससे हर डिलीवरी पार्टनर
-              ब्रांड को अच्छे से समझे, ताज़ा सामान सही से पहुंचाए,
-              और ग्राहकों को खुश रखे।
+              एक आसान ऑनबोर्डिंग प्लान — जिससे हर डिलीवरी पार्टनर ब्रांड को
+              अच्छे से समझे, ताज़ा सामान सही से पहुंचाए, और ग्राहकों को खुश रखे।
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4 justify-center lg:justify-start">
@@ -627,21 +672,10 @@ function RecruitmentSection() {
           <div className="lg:col-span-3 grid sm:grid-cols-2 gap-6">
             {channels.map((ch, i) => (
               <GlassCard key={i} delay={i * 0.1} color="cyan">
-                {" "}
-                {/*cyan*/}
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-2xl"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(51, 195, 255, 0.1), rgba(234, 51, 255, 0.1))",
-                    border: "1px solid rgba(51, 195, 255, 0.2)",
-                  }}
-                >
-                  {ch.icon}
-                </div>
+                <CardIconBox emoji={ch.icon} color="cyan" />
                 <h3
-                  className="font-semibold text-lg mb-2"
-                  style={{ color: "var(--text-primary)" }}
+                  className="font-bold text-lg mb-2"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
                   {ch.title}
                 </h3>
@@ -667,19 +701,11 @@ function RecruitmentSection() {
             <div className="flex flex-col lg:flex-row gap-8 items-start">
               <div className="flex-1">
                 <h3
-                  className="font-semibold text-xl mb-6 flex items-center gap-3"
-                  style={{ color: "var(--text-primary)" }}
+                  className="font-bold text-xl mb-6"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
-                  <span
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, rgba(234, 51, 255, 0.15), rgba(51, 66, 255, 0.15))",
-                    }}
-                  >
-                    📋
-                  </span>
-                  नौकरी प्रोफ़ाइल — डिलीवरी एक्जीक्यूटिव
+                    <CardIconBox emoji="📋" color="cyan" />
+                    नौकरी प्रोफ़ाइल — डिलीवरी एक्जीक्यूटिव
                 </h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {responsibilities.map((r, i) => (
@@ -719,7 +745,7 @@ function SelectionSection() {
     { label: "वैध ड्राइविंग लाइसेंस", icon: "🪪" },
     { label: "खुद का / कंपनी का वाहन", icon: "🏍️" },
     { label: "इंटरनेट के साथ स्मार्टफोन", icon: "📱" },
-    { label: "लिखना-पढ़ना और गिनती आती हो", icon: "📖" },
+    // { label: "लिखना-पढ़ना और गिनती आती हो", icon: "📖" },
     { label: "आयु 18–40 वर्ष", icon: "🎯" },
   ];
   const softSkills = [
@@ -745,19 +771,11 @@ function SelectionSection() {
             <GlassCard color="magenta">
               <div className="flex flex-col lg:flex-row gap-6">
                 <div className="flex-1">
+                  <CardIconBox emoji="✅" color="magenta" />
                   <h3
-                    className="font-semibold text-xl mb-6 flex items-center gap-3"
-                    style={{ color: "var(--text-primary)" }}
+                    className="font-bold text-xl mb-6"
+                    style={{ color: CARD_ACCENTS.magenta.heading }}
                   >
-                    <span
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, rgba(51, 195, 255, 0.15), rgba(51, 66, 255, 0.15))",
-                      }}
-                    >
-                      ✅
-                    </span>
                     बुनियादी ज़रूरतें
                   </h3>
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -781,26 +799,18 @@ function SelectionSection() {
                 <ImageCard
                   src={IMAGES.deliveryBike}
                   alt="डिलीवरी बाइक"
-                  className="w-full lg:w-48 h-36 flex-shrink-0"
+                  className="w-full lg:w-48 h-50 flex-shrink-0"
                 />
               </div>
             </GlassCard>
           </FadeInView>
           <FadeInView delay={0.15}>
             <GlassCard className="h-full" color="magenta">
+              <CardIconBox emoji="💡" color="magenta" />
               <h3
-                className="font-semibold text-xl mb-6 flex items-center gap-3"
-                style={{ color: "var(--text-primary)" }}
+                className="font-bold text-xl mb-6"
+                style={{ color: CARD_ACCENTS.magenta.heading }}
               >
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(234, 51, 255, 0.15), rgba(51, 66, 255, 0.15))",
-                  }}
-                >
-                  💡
-                </span>
                 सॉफ्ट स्किल्स
               </h3>
               <ul className="space-y-4">
@@ -939,21 +949,13 @@ function DocsSection() {
             <GlassCard color="blue">
               <div className="flex flex-col lg:flex-row gap-6">
                 <div className="flex-1">
-                  <h3
-                    className="font-semibold text-lg mb-4 flex items-center gap-3"
-                    style={{ color: "var(--text-primary)" }}
-                  >
-                    <span
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, rgba(51, 66, 255, 0.15), rgba(234, 51, 255, 0.15))",
-                      }}
-                    >
-                      📄
-                    </span>
-                    समझौता और बीमा
-                  </h3>
+              <CardIconBox emoji="📄" color="blue" />
+              <h3
+                className="font-bold text-lg mb-4"
+                style={{ color: CARD_ACCENTS.blue.heading }}
+              >
+                समझौता और बीमा
+              </h3>
                   <div className="grid sm:grid-cols-3 gap-4">
                     <div
                       className="p-4 rounded-xl"
@@ -1118,8 +1120,9 @@ function TrainingSection() {
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
                 <div
-                  className="px-3 py-1.5 rounded-lg border text-sm font-semibold text-[#33C3FF]"
+                  className="px-3 py-1.5 rounded-lg border text-sm font-semibold"
                   style={{
+                    color: CARD_ACCENTS.cyan.heading,
                     background: "rgba(51, 195, 255, 0.15)",
                     borderColor: "rgba(51, 195, 255, 0.3)",
                   }}
@@ -1170,8 +1173,9 @@ function TrainingSection() {
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
                 <div
-                  className="px-3 py-1.5 rounded-lg border text-sm font-semibold text-[#EA33FF]"
+                  className="px-3 py-1.5 rounded-lg border text-sm font-semibold"
                   style={{
+                    color: CARD_ACCENTS.magenta.heading,
                     background: "rgba(234, 51, 255, 0.15)",
                     borderColor: "rgba(234, 51, 255, 0.3)",
                   }}
@@ -1260,11 +1264,11 @@ function OnboardingProcessSection() {
           </div>
           <div className="space-y-6">
             <GlassCard color="magenta">
+              <CardIconBox emoji="📊" color="magenta" size="sm" />
               <h3
-                className="font-semibold text-lg mb-4 flex items-center gap-2"
-                style={{ color: "var(--text-primary)" }}
+                className="font-bold text-lg mb-4"
+                style={{ color: CARD_ACCENTS.magenta.heading }}
               >
-                <span className="text-xl">📊</span>
                 एक नज़र में प्रक्रिया
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -1332,20 +1336,12 @@ function PerformanceSection() {
           subtitle="डेटा के आधार पर काम ट्रैक करें — और अच्छा करने पर इनाम पाएँ"
         />
         <div className="grid lg:grid-cols-2 gap-8 mb-12">
-          <GlassCard delay={0} color="blue">
+            <GlassCard delay={0} color="blue">
+              <CardIconBox emoji="📊" color="blue" />
             <h3
-              className="font-semibold text-xl mb-6 flex items-center gap-3"
-              style={{ color: "var(--text-primary)" }}
+              className="font-bold text-xl mb-6"
+              style={{ color: CARD_ACCENTS.blue.heading }}
             >
-              <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(51, 195, 255, 0.15), rgba(51, 66, 255, 0.15))",
-                }}
-              >
-                📊
-              </span>
               काम के पैमाने
             </h3>
             <div className="space-y-4">
@@ -1391,19 +1387,11 @@ function PerformanceSection() {
             </div>
           </GlassCard>
           <GlassCard delay={0.15} color="blue">
+              <CardIconBox emoji="🎁" color="blue" />
             <h3
-              className="font-semibold text-xl mb-6 flex items-center gap-3"
-              style={{ color: "var(--text-primary)" }}
+              className="font-bold text-xl mb-6"
+              style={{ color: CARD_ACCENTS.blue.heading }}
             >
-              <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(234, 51, 255, 0.15), rgba(51, 66, 255, 0.15))",
-                }}
-              >
-                🎁
-              </span>
               इनाम और कमाई
             </h3>
             <div className="space-y-3">
@@ -1449,9 +1437,10 @@ function PerformanceSection() {
         </div>
         <FadeInView delay={0.2}>
           <GlassCard color="blue">
+            <CardIconBox emoji="💬" color="blue" size="sm" />
             <h3
-              className="font-semibold text-lg mb-4"
-              style={{ color: "var(--text-primary)" }}
+              className="font-bold text-lg mb-4"
+              style={{ color: CARD_ACCENTS.blue.heading }}
             >
               फीडबैक लूप
             </h3>
@@ -1518,20 +1507,12 @@ function RetentionSection() {
         <div className="grid lg:grid-cols-3 gap-6 mb-12">
           <FadeInView delay={0} className="lg:col-span-2">
             <GlassCard className="h-full" color="cyan">
-              <h3
-                className="font-semibold text-xl mb-6 flex items-center gap-3"
-                style={{ color: "var(--text-primary)" }}
-              >
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-sm"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, rgba(51, 195, 255, 0.15), rgba(234, 51, 255, 0.15))",
-                  }}
+                <h3
+                  className="font-bold text-xl mb-6"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
-                  🚀
-                </span>
-                करियर पथ
+                    <CardIconBox emoji="🚀" color="cyan" />
+                    करियर पथ
               </h3>
               <div className="space-y-5">
                 {[
@@ -1585,11 +1566,11 @@ function RetentionSection() {
           <div className="space-y-6">
             <FadeInView delay={0.1}>
               <GlassCard color="cyan">
+                <CardIconBox emoji="🏆" color="cyan" size="sm" />
                 <h3
-                  className="font-semibold text-lg mb-4 flex items-center gap-2"
-                  style={{ color: "var(--text-primary)" }}
+                  className="font-bold text-lg mb-4"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
-                  <span className="text-lg">🏆</span>
                   तारीफ और सम्मान
                 </h3>
                 <ul className="space-y-3">
@@ -1611,11 +1592,11 @@ function RetentionSection() {
             </FadeInView>
             <FadeInView delay={0.2}>
               <GlassCard color="cyan">
+                <CardIconBox emoji="💪" color="cyan" size="sm" />
                 <h3
-                  className="font-semibold text-lg mb-4 flex items-center gap-2"
-                  style={{ color: "var(--text-primary)" }}
+                  className="font-bold text-lg mb-4"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
-                  <span className="text-lg">💪</span>
                   सेहत और मदद
                 </h3>
                 <ul className="space-y-3">
@@ -1638,11 +1619,11 @@ function RetentionSection() {
             </FadeInView>
             <FadeInView delay={0.3}>
               <GlassCard color="cyan">
+                <CardIconBox emoji="📚" color="cyan" size="sm" />
                 <h3
-                  className="font-semibold text-lg mb-4 flex items-center gap-2"
-                  style={{ color: "var(--text-primary)" }}
+                  className="font-bold text-lg mb-4"
+                  style={{ color: CARD_ACCENTS.cyan.heading }}
                 >
-                  <span className="text-lg">📚</span>
                   लगातार सीखते रहना
                 </h3>
                 <ul className="space-y-3">
@@ -1734,9 +1715,9 @@ function ChecklistSection() {
             className="text-base sm:text-lg max-w-3xl mx-auto leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
           >
-            यह प्लान छोटा-बड़ा हो सकता है — जैसे-जैसे फ्रैंचाइज़ी बढ़े,
-            इसे और आउटलेट पर भी लगा सकते हैं। इससे सर्विस और ब्रांड एक जैसा
-            रहेगा, जिससे ग्राहक जुड़े रहेंगे और और फ्रैंचाइज़ी बढ़ेगी।
+            यह प्लान छोटा-बड़ा हो सकता है — जैसे-जैसे फ्रैंचाइज़ी बढ़े, इसे और
+            आउटलेट पर भी लगा सकते हैं। इससे सर्विस और ब्रांड एक जैसा रहेगा,
+            जिससे ग्राहक जुड़े रहेंगे और और फ्रैंचाइज़ी बढ़ेगी।
           </p>
         </div>
       </div>
