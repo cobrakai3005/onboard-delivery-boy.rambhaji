@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-cyan: #33C3FF;
+  --color-brand-magenta: #EA33FF;
+  --color-brand-blue: #3342FF;
+}
+
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F1F5F9;
+  --bg-recruitment: #F0F7FF;
+  --bg-selection: #EEF2FF;
+  --bg-docs: #EEF2FF;
+  --bg-training: #EFF6FF;
+  --bg-onboarding: #F0F7FF;
+  --bg-performance: #F5F3FF;
+  --bg-retention: #F8FAFC;
+  --bg-checklist: #E8F0FE;
+  --bg-form: #EEF2FF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-card-cyan: #CDE4FF;
+  --bg-card-magenta: #DDE6FF;
+  --bg-card-blue: rgba(51, 66, 255, 0.12);
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --bg-glass-hover: rgba(255, 255, 255, 0.85);
+  --bg-nav: rgba(248, 250, 252, 0.9);
+  --bg-mobile-nav: rgba(248, 250, 252, 0.95);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --border-subtle: rgba(0, 0, 0, 0.07);
+  --border-hover: rgba(0, 0, 0, 0.12);
+  --border-accent: rgba(51, 195, 255, 0.3);
+
+  --hero-overlay-1: rgba(6, 9, 20, 0.65);
+  --hero-overlay-2: rgba(6, 9, 20, 0.45);
+  --hero-overlay-3: transparent;
+  --hero-overlay-t: rgba(6, 9, 20, 0.3);
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-nav: 0 4px 30px rgba(0, 0, 0, 0.08);
+
+  --scrollbar-track: #F1F5F9;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #060914;
+  --bg-secondary: #0B0E1E;
+  --bg-tertiary: #111427;
+  --bg-recruitment: rgba(51, 195, 255, 0.04);
+  --bg-selection: rgba(51, 66, 255, 0.04);
+  --bg-docs: rgba(51, 66, 255, 0.04);
+  --bg-training: rgba(51, 195, 255, 0.06);
+  --bg-onboarding: rgba(51, 195, 255, 0.06);
+  --bg-performance: rgba(51, 66, 255, 0.06);
+  --bg-retention: rgba(51, 195, 255, 0.02);
+  --bg-checklist: rgba(51, 66, 255, 0.02);
+  --bg-form: rgba(51, 66, 255, 0.04);
+  --bg-card: rgba(255, 255, 255, 0.03);
+  --bg-card-hover: rgba(255, 255, 255, 0.05);
+  --bg-card-cyan: rgba(51, 195, 255, 0.15);
+  --bg-card-magenta: rgba(51, 66, 255, 0.15);
+  --bg-card-training: rgba(51, 195, 255, 0.15);
+  --bg-card-blue: rgba(51, 66, 255, 0.15);
+  --bg-glass: rgba(255, 255, 255, 0.03);
+  --bg-glass-hover: rgba(255, 255, 255, 0.05);
+  --bg-nav: rgba(6, 9, 20, 0.9);
+  --bg-mobile-nav: rgba(6, 9, 20, 0.95);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+  --text-inverse: #0F172A;
+
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(255, 255, 255, 0.12);
+  --border-accent: rgba(51, 195, 255, 0.3);
+
+  --hero-overlay-1: rgba(6, 9, 20, 0.95);
+  --hero-overlay-2: rgba(6, 9, 20, 0.85);
+  --hero-overlay-3: rgba(6, 9, 20, 0.7);
+  --hero-overlay-t: rgba(6, 9, 20, 0.5);
+
+  --shadow-card: 0 4px 30px rgba(0, 0, 0, 0.5);
+  --shadow-nav: 0 4px 30px rgba(0, 0, 0, 0.5);
+
+  --scrollbar-track: #060914;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  transition: background 0.4s ease;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #33C3FF, #EA33FF);
+  border-radius: 3px;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(100px, -80px); }
+}
+@keyframes float-medium {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-80px, 60px); }
+}
+@keyframes float-fast {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(60px, -40px); }
+}
+@keyframes scroll-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+.animate-float-slow { animation: float-slow 25s ease-in-out infinite; }
+.animate-float-medium { animation: float-medium 30s ease-in-out infinite; }
+.animate-float-fast { animation: float-fast 20s ease-in-out infinite; }
+.animate-scroll { animation: scroll-down 2s ease-in-out infinite; }
